@@ -23,3 +23,11 @@
 
 /Assets/ExportedAssets/
 /Assets/ExportedAssets.meta
+
+# Local files of the Claude Code skills
+/.claude/settings.local.json
+/.claude/agent-memory/
+/.claude/worktrees/
+/project.local.yaml
+/production/session-logs/
+/production/session-state/
