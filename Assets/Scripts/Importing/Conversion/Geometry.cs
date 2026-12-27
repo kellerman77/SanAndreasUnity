@@ -361,7 +361,10 @@ namespace SanAndreasUnity.Importing.Conversion
         {
             public const string DefaultName = "unnamed";
 
+            /// <summary> Null for frames that were created from code. </summary>
             public readonly RenderWareStream.Frame Source;
+
+            public readonly int Index;
 
             public readonly string Name;
             public readonly UnityEngine.Vector3 Position;
@@ -373,6 +376,7 @@ namespace SanAndreasUnity.Importing.Conversion
             public GeometryFrame(RenderWareStream.Frame src, RenderWareStream.Atomic atomic)
             {
                 Source = src;
+                Index = src.Index;
 
                 Name = src.Name != null ? src.Name.Value : DefaultName;
                 ParentIndex = src.ParentIndex;
@@ -382,9 +386,24 @@ namespace SanAndreasUnity.Importing.Conversion
                 Rotation = UnityEngine.Quaternion.LookRotation(Types.Convert(src.MatrixForward), Types.Convert(src.MatrixUp));
             }
 
+            public GeometryFrame(
+                int index,
+                string name,
+                UnityEngine.Vector3 position,
+                int parentIndex,
+                int geometryIndex)
+            {
+                Index = index;
+                Name = name;
+                Position = position;
+                Rotation = UnityEngine.Quaternion.identity;
+                ParentIndex = parentIndex;
+                GeometryIndex = geometryIndex;
+            }
+
             public override int GetHashCode()
             {
-                return Source.Index;
+                return Index;
             }
         }
 
@@ -392,6 +411,9 @@ namespace SanAndreasUnity.Importing.Conversion
         {
             private readonly CollisionFile _collisions;
 			public CollisionFile Collisions { get { return _collisions; } }
+
+            /// <summary> Creates colliders for models that were created from code. </summary>
+            private readonly Action<Transform> _attachCustomCollision;
 
             public readonly string Name;
             public readonly Geometry[] Geometry;
@@ -416,8 +438,26 @@ namespace SanAndreasUnity.Importing.Conversion
                 Profiler.EndSample();
             }
 
+            public GeometryParts(
+                string name,
+                Geometry[] geometry,
+                GeometryFrame[] frames,
+                Action<Transform> attachCustomCollision)
+            {
+                Name = name;
+                Geometry = geometry;
+                Frames = frames;
+                _attachCustomCollision = attachCustomCollision ?? (_ => { });
+            }
+
             public void AttachCollisionModel(Transform destParent, bool forceConvex = false)
             {
+                if (_attachCustomCollision != null)
+                {
+                    _attachCustomCollision(destParent);
+                    return;
+                }
+
 				Profiler.BeginSample ("AttachCollisionModel");
                 if (_collisions != null)
                 {
@@ -460,7 +500,7 @@ namespace SanAndreasUnity.Importing.Conversion
 
                         HierarchyAnimation hAnim = null;
                         var parent = frame;
-                        while ((hAnim = parent.Source.HAnim) == null || hAnim.NodeCount == 0)
+                        while ((hAnim = parent.Source?.HAnim) == null || hAnim.NodeCount == 0)
                         {
                             if (parent.ParentIndex == -1)
                             {
@@ -522,8 +562,27 @@ namespace SanAndreasUnity.Importing.Conversion
 		public static int NumGeometryPartsLoaded { get { return s_asyncLoader.GetNumObjectsLoaded (); } }
 
 
+        /// <summary>
+        /// Registers a model that was created from code, so that it can be loaded by its name.
+        /// </summary>
+        public static void Register(GeometryParts parts)
+        {
+            string modelName = parts.Name.ToLowerIfNotLower();
+            if (!s_asyncLoader.IsObjectLoaded(modelName))
+                s_asyncLoader.OnObjectFinishedLoading(modelName, parts, true);
+        }
+
+        public static bool TryGetLoaded(string modelName, out GeometryParts parts)
+        {
+            return s_asyncLoader.TryGetLoadedObject(modelName.ToLowerIfNotLower(), out parts);
+        }
+
         public static GeometryParts Load(string modelName, params string[] texDictNames)
         {
+            // don't touch texture dictionaries if the model is already there
+            if (TryGetLoaded(modelName, out GeometryParts alreadyLoadedParts))
+                return alreadyLoadedParts;
+
             return Load(modelName, texDictNames.Select(x => TextureDictionary.Load(x)).ToArray());
         }
 
@@ -632,6 +691,8 @@ namespace SanAndreasUnity.Importing.Conversion
 
         private readonly Dictionary<MaterialFlags, UnityEngine.Material[]> _materials;
 
+        private readonly UnityEngine.Material[] _customMaterials;
+
         public readonly UnityEngine.Matrix4x4[] SkinToBoneMatrices;
 
         private Geometry(RenderWareStream.Geometry geom, Mesh mesh, TextureDictionary[] textureDictionaries)
@@ -647,6 +708,13 @@ namespace SanAndreasUnity.Importing.Conversion
             _geom = geom;
             _textureDictionaries = textureDictionaries;
             _materials = new Dictionary<MaterialFlags, UnityEngine.Material[]>();
+        }
+
+        /// <summary> Creates geometry from code, without reading it from a model file. </summary>
+        public Geometry(Mesh mesh, UnityEngine.Material[] materials)
+        {
+            Mesh = mesh;
+            _customMaterials = materials;
         }
 
         public UnityEngine.Material[] GetMaterials(
@@ -677,6 +745,9 @@ namespace SanAndreasUnity.Importing.Conversion
         public UnityEngine.Material[] GetMaterials(MaterialFlags flags,
             Action<UnityEngine.Material> setupMaterial)
         {
+            if (_customMaterials != null)
+                return _customMaterials;
+
             if (_materials.ContainsKey(flags))
             {
                 return _materials[flags];

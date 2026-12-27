@@ -30,7 +30,9 @@ namespace SanAndreasUnity.Behaviours
 			go.name = "Ped " + def.ModelName + " " + def.Id;
 
 			var ped = go.GetComponentOrThrow<Ped> ();
-			ped.EnterVehicleRadius = PedManager.Instance.AIVehicleEnterDistance;
+			ped.EnterVehicleRadius = VasyaCity.OwnContent.IsEnabled
+				? VasyaCity.OwnContent.EnterVehicleRadius
+				: PedManager.Instance.AIVehicleEnterDistance;
 
 			F.RunExceptionSafe(() => ped.PlayerModel.Load(def.Id));
 

@@ -25,11 +25,14 @@ namespace SanAndreasUnity.Behaviours
 
         internal void Initialize(Importing.Conversion.Geometry.GeometryFrame frame)
         {
-            Index = frame.Source.Index;
-            BoneId = frame.Source.HAnim != null ? (int)frame.Source.HAnim.NodeId : -1;
+            Index = frame.Index;
+            if (frame.Source == null) // created from code, only needs to be unique
+                BoneId = frame.Index;
+            else
+                BoneId = frame.Source.HAnim != null ? (int)frame.Source.HAnim.NodeId : -1;
             Name = frame.Name;
 
-            if (frame.Source.HAnim == null) return;
+            if (frame.Source?.HAnim == null) return;
 
             Flags = frame.Source.HAnim.Flags;
         }

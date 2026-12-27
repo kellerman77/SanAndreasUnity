@@ -400,7 +400,7 @@ namespace SanAndreasUnity.Importing
 
         public string name;
 
-        public static readonly string defaultZoneName = "San Andreas";
+        public static string defaultZoneName = "San Andreas";
 
         public static Zone[] AllZones { get { return ZoneHelpers.zoneInfoList; } }
 

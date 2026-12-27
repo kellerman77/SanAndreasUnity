@@ -362,6 +362,10 @@ namespace SanAndreasUnity.Behaviours.Vehicles
 
         public static Geometry.GeometryParts LoadGeometryParts(VehicleDef vehicleDef)
         {
+            // don't touch texture dictionaries if the model is already there
+            if (Geometry.TryGetLoaded(vehicleDef.ModelName, out Geometry.GeometryParts loadedParts))
+                return loadedParts;
+
             return Geometry.Load(vehicleDef.ModelName,
                 TextureDictionary.Load(vehicleDef.TextureDictionaryName),
                 TextureDictionary.Load("vehicle"),

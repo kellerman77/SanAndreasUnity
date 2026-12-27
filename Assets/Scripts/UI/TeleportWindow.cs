@@ -48,7 +48,8 @@ namespace SanAndreasUnity.UI {
 		{
 			base.OnLoaderFinished();
 
-			if (_spawns.Count < 1)
+			// own city replaces spawn places while loading
+			if (_spawns.Count < 1 || VasyaCity.OwnContent.IsEnabled)
 			{
 				this.FindSpawnPlacesInternal();
 				this.AdjustWindowRect();

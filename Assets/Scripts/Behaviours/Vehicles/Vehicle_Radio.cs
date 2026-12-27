@@ -30,7 +30,7 @@ namespace SanAndreasUnity.Behaviours.Vehicles
         {
             m_radioAudioSource = this.GetComponentOrThrow<AudioSource>();
             m_radioAudioSource.volume = VehicleManager.Instance.radioVolume;
-            m_currentRadioStationIndex = Random.Range(0, RadioStation.stations.Length);
+            m_currentRadioStationIndex = VasyaCity.OwnContent.IsEnabled ? -1 : Random.Range(0, RadioStation.stations.Length);
         }
 
         void OnDisable_Radio()
@@ -231,6 +231,9 @@ namespace SanAndreasUnity.Behaviours.Vehicles
 
         public void SwitchRadioStation(int index)
         {
+            if (VasyaCity.OwnContent.IsEnabled) // there are no own radio stations yet
+                return;
+
             if (index < -1 || index >= RadioStation.stations.Length)
                 index = -1;
 

@@ -218,8 +218,17 @@ namespace SanAndreasUnity.Importing.Conversion
             return package;
         }
 
+        /// <summary>
+        /// If assigned, animations are created by this function instead of being read from files.
+        /// Parameters are: file name, clip name, skeleton.
+        /// </summary>
+        public static Func<string, string, FrameContainer, Animation> CustomProvider { get; set; }
+
         public static Animation Load(string fileName, string clipName, FrameContainer frames)
         {
+            if (CustomProvider != null)
+                return CustomProvider(fileName, clipName, frames);
+
             Package package = LoadPackageOnly(fileName);
             return package.Load(clipName, frames);
         }
@@ -232,6 +241,14 @@ namespace SanAndreasUnity.Importing.Conversion
 
         public UVector3 RootStart { get { return _rootStart; } }
         public UVector3 RootEnd { get { return _rootEnd; } }
+
+        /// <summary> Creates animation from code, without reading it from a file. </summary>
+        public Animation(UnityEngine.AnimationClip clip, UVector3 rootStart, UVector3 rootEnd)
+        {
+            _clip = clip;
+            _rootStart = rootStart;
+            _rootEnd = rootEnd;
+        }
 
         private Animation(Clip anim, FrameContainer frames)
         {
