@@ -78,7 +78,10 @@ namespace SanAndreasUnity.Behaviours
         public void Load()
         {
 
-            LoadGameTextures();
+            if (VasyaCity.OwnContent.IsEnabled)
+                LoadOwnTextures();
+            else
+                LoadGameTextures();
 
             BlackPixel = new Texture2D(1, 1);
             BlackPixel.SetPixel(0, 0, new Color(0, 0, 0, .5f));
@@ -88,6 +91,19 @@ namespace SanAndreasUnity.Behaviours
             SeaPixel.SetPixel(0, 0, new Color(.45f, .54f, .678f));
             SeaPixel.Apply();
 
+        }
+
+        private void LoadOwnTextures()
+        {
+            MapTexture = VasyaCity.OwnTextures.CreateMap(mapSize, mapEdge);
+            NorthBlip = VasyaCity.OwnTextures.CreateArrow(Vector2.up, Color.white);
+            // UI rotates this one by 180 degrees
+            PlayerBlip = VasyaCity.OwnTextures.CreateArrow(Vector2.down, new Color(1f, 0.8f, 0.1f));
+            WaypointTexture = VasyaCity.OwnTextures.CreateDisc(Color.red);
+            VehicleTexture = VasyaCity.OwnTextures.CreateDisc(Color.cyan);
+            GreenHouseTexture = VasyaCity.OwnTextures.CreateDisc(Color.green);
+
+            AssignTexturesToUI();
         }
 
         private void LoadGameTextures()
@@ -101,6 +117,11 @@ namespace SanAndreasUnity.Behaviours
             VehicleTexture = huds.GetDiffuse("radar_impound").Texture;
             GreenHouseTexture = huds.GetDiffuse("radar_propertyG").Texture;
 
+            AssignTexturesToUI();
+        }
+
+        private void AssignTexturesToUI()
+        {
             northImage.sprite = Sprite.Create(NorthBlip, new Rect(0, 0, NorthBlip.width, NorthBlip.height), new Vector2(NorthBlip.width, NorthBlip.height) / 2);
             playerImage.texture = this.PlayerBlip;
             mapImage.texture = MapTexture;
@@ -142,6 +163,8 @@ namespace SanAndreasUnity.Behaviours
         {
             _canvas = this.GetComponentInParent<Canvas>();
 
+            if (VasyaCity.OwnContent.IsEnabled) // own city is small, so show it closer
+                zoomSelector = availableZooms.Length - 1;
             curZoomPercentage = availableZooms[zoomSelector];
 
         }

@@ -50,6 +50,12 @@ namespace SanAndreasUnity.UI {
 
 		void LoadTextures()
 		{
+			if (VasyaCity.OwnContent.IsEnabled)
+			{
+				this.LoadOwnTextures();
+				return;
+			}
+
 			// load arrow textures
 			F.RunExceptionSafe(() =>
 			{
@@ -62,6 +68,19 @@ namespace SanAndreasUnity.UI {
 
 			LoadCrosshairTextures();
 
+		}
+
+		void LoadOwnTextures()
+		{
+			LeftArrowTexture = VasyaCity.OwnTextures.CreateArrow(Vector2.left, Color.white);
+			RightArrowTexture = VasyaCity.OwnTextures.CreateArrow(Vector2.right, Color.white);
+			UpArrowTexture = VasyaCity.OwnTextures.CreateArrow(Vector2.up, Color.white);
+			DownArrowTexture = VasyaCity.OwnTextures.CreateArrow(Vector2.down, Color.white);
+
+			Weapon.FistTexture = VasyaCity.OwnTextures.CreateDisc(new Color(0.91f, 0.72f, 0.58f));
+			Weapon.CrosshairTexture = Weapon.RocketCrosshairTexture = VasyaCity.OwnTextures.CreateDisc(Color.white);
+			this.crosshairImage.enabled = true;
+			this.crosshairImage.texture = Weapon.CrosshairTexture;
 		}
 
 		void LoadCrosshairTextures()

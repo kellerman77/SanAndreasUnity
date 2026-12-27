@@ -75,6 +75,12 @@ namespace SanAndreasUnity.Importing.Items
             }
         }
 
+        /// <summary> Registers a definition that was created from code. </summary>
+        public static void AddDefinition(IObjectDefinition definition)
+        {
+            _definitions[definition.Id] = definition;
+        }
+
         public static void ReadIpl(string path)
         {
             var file = new ItemFile<Placement>(ArchiveManager.GetCaseSensitiveFilePath(Path.GetFileName(path)));

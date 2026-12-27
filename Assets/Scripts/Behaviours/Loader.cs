@@ -80,8 +80,37 @@ namespace SanAndreasUnity.Behaviours
 
 		}
 
+		private static void AddOwnContentLoadingSteps ()
+		{
+			AddLoadingStep(new LoadingStep(StepConfigure, "Configuring"));
+			AddLoadingStep(new LoadingStep(VasyaCity.OwnContent.Register, "Creating models", 0.2f));
+			AddLoadingStep(new LoadingStep(StepLoadMap, "Loading map", 0.2f));
+			AddLoadingStep(new LoadingStep(() => onLoadSpecialTextures(), "Loading special textures", 0.01f));
+
+			// world has to be created again for every new scene, so don't reuse old steps
+
+			var worldSteps = new LoadingStep[]
+			{
+				new LoadingStep( () => Cell.Instance.CreateStaticGeometry (), "Creating static geometry", 0.1f ),
+				new LoadingStep( () => Cell.Instance.LoadParkedVehicles (), "Loading parked vehicles" ),
+				new LoadingStep( () => Cell.Instance.CreateEnexes (), "Creating enexes" ),
+				new LoadingStep( () => VasyaCity.OwnCity.Create (), "Creating city", 0.5f ),
+				new LoadingStep( () => Cell.Instance.FinalizeLoad (), "Finalize world loading" ),
+			};
+
+			worldSteps.ForEach(_ => RemoveLoadingStep(_.Description));
+
+			if (Cell.Instance != null)
+				worldSteps.ForEach(AddLoadingStep);
+		}
+
 		private static void AddLoadingSteps ()
 		{
+			if (VasyaCity.OwnContent.IsEnabled)
+			{
+				AddOwnContentLoadingSteps();
+				return;
+			}
 
 			LoadingStep[] steps = new LoadingStep[] {
 				new LoadingStep ( StepConfigure, "Configuring", 0f ),

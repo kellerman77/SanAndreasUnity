@@ -45,6 +45,12 @@ If you want to host a server, take a look at [command line instructions](https:/
 - open startup scene located at Assets/Scenes/Startup.unity
 - press Play button
 
+### Own content mode
+
+This fork is the base of the game "Вася в сити". By default it runs on its own placeholder content (small test city, character and car, created from code in `Assets/Scripts/OwnContent`) and doesn't need any GTA files.
+
+To use content of the original game, set `"content_mode": "gta"` in `config.user.json` or in `Assets/Resources/config.json`.
+
 
 ## In-game controls
 

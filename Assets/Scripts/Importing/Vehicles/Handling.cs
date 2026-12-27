@@ -234,6 +234,12 @@ namespace SanAndreasUnity.Importing.Vehicles
             _sEntries = LoadInternal(path);
         }
 
+        /// <summary> Uses given entries instead of reading them from a file. </summary>
+        public static void SetEntries(IEnumerable<IEntry> entries)
+        {
+            _sEntries = entries.ToArray();
+        }
+
         private static IEnumerable<IEntry> LoadInternal(string path)
         {
             if (_sCtors == null)

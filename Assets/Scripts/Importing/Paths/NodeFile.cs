@@ -237,6 +237,9 @@ namespace SanAndreasUnity.Importing.Paths
 
         public static IEnumerable<NodeFile> GetAreasInRadius(UnityEngine.Vector3 pos, float radius)
         {
+            if (_nodeFiles.Count == 0) // paths are not loaded
+                return Enumerable.Empty<NodeFile>();
+
             return GetAreaIndexesInRadius(pos, radius)
                 .Select(GetAreaIdFromIndexes)
                 .Select(GetAreaById);
